@@ -17,7 +17,6 @@ const Sidebar = () => {
 
     return (
         <aside className="fixed left-0 top-0 h-screen w-64 bg-[#0a0a0f] border-r border-white/5 flex flex-col z-50">
-            {/* Logo area */}
             <div className="p-6 flex items-center space-x-3">
                 <div className="h-10 w-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-[0_0_15px_rgba(99,102,241,0.5)]">
                     <Film className="h-6 w-6 text-white" />
@@ -27,7 +26,6 @@ const Sidebar = () => {
                 </span>
             </div>
 
-            {/* Navigation */}
             <nav className="flex-1 px-4 space-y-2 mt-4">
                 <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4 px-2">Menu</div>
                 {menuItems.map((item) => (
@@ -42,7 +40,6 @@ const Sidebar = () => {
                 ))}
             </nav>
 
-            {/* Bottom Actions */}
             <div className="p-4 border-t border-white/5">
                 <button
                     onClick={logout}

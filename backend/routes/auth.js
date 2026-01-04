@@ -6,7 +6,6 @@ import { authenticate } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Register
 router.post('/register', [
     body('username').trim().isLength({ min: 3 }).withMessage('Username must be at least 3 characters'),
     body('email').isEmail().withMessage('Please provide a valid email'),
@@ -20,7 +19,6 @@ router.post('/register', [
 
         const { username, email, password, role } = req.body;
 
-        // Check if user exists
         const existingUser = await User.findOne({ $or: [{ email }, { username }] });
         if (existingUser) {
             return res.status(400).json({
@@ -29,7 +27,6 @@ router.post('/register', [
             });
         }
 
-        // Create user
         const user = await User.create({
             username,
             email,
@@ -37,7 +34,6 @@ router.post('/register', [
             role: role || 'editor'
         });
 
-        // Generate token
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
             expiresIn: '7d'
         });
@@ -57,7 +53,6 @@ router.post('/register', [
     }
 });
 
-// Login
 router.post('/login', [
     body('email').isEmail().withMessage('Please provide a valid email'),
     body('password').notEmpty().withMessage('Password is required')
@@ -70,7 +65,6 @@ router.post('/login', [
 
         const { email, password } = req.body;
 
-        // Find user
         const user = await User.findOne({ email });
         if (!user) {
             return res.status(401).json({
@@ -79,7 +73,6 @@ router.post('/login', [
             });
         }
 
-        // Check password
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
             return res.status(401).json({
@@ -88,7 +81,6 @@ router.post('/login', [
             });
         }
 
-        // Generate token
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
             expiresIn: '7d'
         });
@@ -108,7 +100,6 @@ router.post('/login', [
     }
 });
 
-// Get current user
 router.get('/me', authenticate, async (req, res) => {
     res.json({
         success: true,

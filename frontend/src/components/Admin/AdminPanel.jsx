@@ -300,7 +300,6 @@ const AdminPanel = () => {
                     </div>
                 )}
 
-                {/* Videos Tab - UPDATED WITH VISIBILITY TOGGLE */}
                 {activeTab === 'videos' && (
                     <div className="glass-panel overflow-hidden">
                         <div className="overflow-x-auto">

@@ -40,10 +40,9 @@ const videoSchema = new mongoose.Schema({
         required: true,
         index: true
     },
-    // NEW: Access control
     isPublic: {
         type: Boolean,
-        default: false  // Private by default
+        default: false
     },
     sharedWith: [{
         type: mongoose.Schema.Types.ObjectId,
@@ -84,7 +83,6 @@ const videoSchema = new mongoose.Schema({
     }
 });
 
-// Index for filtering
 videoSchema.index({ userId: 1, status: 1 });
 videoSchema.index({ userId: 1, sensitivityStatus: 1 });
 videoSchema.index({ sharedWith: 1 });

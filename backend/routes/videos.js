@@ -14,8 +14,6 @@ const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Upload video (editor and admin only)
-// Upload video (editor and admin only)
 router.post('/upload', authenticate, authorize('editor', 'admin'), upload.single('video'), async (req, res) => {
     try {
         if (!req.file) {
@@ -24,8 +22,7 @@ router.post('/upload', authenticate, authorize('editor', 'admin'), upload.single
 
         const { title, description, isPublic } = req.body;
 
-        // Parse isPublic from string to boolean
-        let isPublicValue = true; // Default to public
+        let isPublicValue = true;
         if (isPublic !== undefined) {
             isPublicValue = isPublic === 'true' || isPublic === true;
         }
@@ -40,11 +37,10 @@ router.post('/upload', authenticate, authorize('editor', 'admin'), upload.single
             mimeType: req.file.mimetype,
             userId: req.user._id,
             status: 'processing',
-            isPublic: isPublicValue,  // Use the parsed boolean value
-            sharedWith: []  // Initialize empty array
+            isPublic: isPublicValue,
+            sharedWith: []
         });
 
-        // Start processing asynchronously
         const io = req.app.get('io');
         processVideo(video._id, req.user._id.toString(), io);
 
@@ -64,21 +60,15 @@ router.post('/upload', authenticate, authorize('editor', 'admin'), upload.single
     }
 });
 
-
-// Get all videos for current user
-// Get all videos for current user (RBAC-aware)
 router.get('/', authenticate, async (req, res) => {
     try {
         const { status, sensitivityStatus, search, sortBy = 'uploadedAt', order = 'desc' } = req.query;
 
         let query;
 
-        // RBAC Logic
         if (req.user.role === 'admin') {
-            // Admin sees ALL videos
             query = {};
         } else if (req.user.role === 'viewer') {
-            // Viewer sees: public videos OR videos shared with them
             query = {
                 $or: [
                     { isPublic: true },
@@ -86,7 +76,6 @@ router.get('/', authenticate, async (req, res) => {
                 ]
             };
         } else {
-            // Editor sees: their own videos + public videos + shared videos
             query = {
                 $or: [
                     { userId: req.user._id },
@@ -96,7 +85,6 @@ router.get('/', authenticate, async (req, res) => {
             };
         }
 
-        // Apply additional filters
         if (status) query.status = status;
         if (sensitivityStatus) query.sensitivityStatus = sensitivityStatus;
         if (search) {
@@ -125,9 +113,6 @@ router.get('/', authenticate, async (req, res) => {
     }
 });
 
-
-// Get single video
-// Get single video (RBAC-aware)
 router.get('/:id', authenticate, async (req, res) => {
     try {
         const video = await Video.findById(req.params.id).populate('userId', 'username email');
@@ -139,7 +124,6 @@ router.get('/:id', authenticate, async (req, res) => {
             });
         }
 
-        // RBAC Access Check
         const isOwner = video.userId._id.toString() === req.user._id.toString();
         const isAdmin = req.user.role === 'admin';
         const isPublic = video.isPublic;
@@ -195,12 +179,11 @@ router.get('/stream/:id', async (req, res) => {
             });
         }
 
-        // RBAC Access Check
         const hasAccess =
-            userRole === 'admin' || // Admin can access all
-            video.userId.toString() === userId || // Owner can access
-            video.isPublic || // Public videos
-            video.sharedWith.some(id => id.toString() === userId); // Shared videos
+            userRole === 'admin' ||
+            video.userId.toString() === userId ||
+            video.isPublic ||
+            video.sharedWith.some(id => id.toString() === userId);
 
         if (!hasAccess) {
             return res.status(403).json({
@@ -259,8 +242,6 @@ router.get('/stream/:id', async (req, res) => {
 });
 
 
-
-// Delete video (editor and admin only)
 router.delete('/:id', authenticate, authorize('editor', 'admin'), async (req, res) => {
     try {
         const video = await Video.findOne({
@@ -275,7 +256,6 @@ router.delete('/:id', authenticate, authorize('editor', 'admin'), async (req, re
             });
         }
 
-        // Delete file from disk
         if (fs.existsSync(video.filePath)) {
             fs.unlinkSync(video.filePath);
         }
@@ -290,12 +270,11 @@ router.delete('/:id', authenticate, authorize('editor', 'admin'), async (req, re
         res.status(500).json({ success: false, message: error.message });
     }
 });
-// Make video public/private (editor and admin only)
+
 router.patch('/:id/visibility', authenticate, authorize('editor', 'admin'), async (req, res) => {
     try {
         const { isPublic } = req.body;
 
-        // Validate isPublic is a boolean
         if (typeof isPublic !== 'boolean') {
             return res.status(400).json({
                 success: false,
@@ -329,11 +308,9 @@ router.patch('/:id/visibility', authenticate, authorize('editor', 'admin'), asyn
     }
 });
 
-
-// Share video with specific users (editor and admin only)
 router.post('/:id/share', authenticate, authorize('editor', 'admin'), async (req, res) => {
     try {
-        const { userIds } = req.body; // Array of user IDs
+        const { userIds } = req.body;
 
         const video = await Video.findOne({
             _id: req.params.id,
@@ -347,7 +324,6 @@ router.post('/:id/share', authenticate, authorize('editor', 'admin'), async (req
             });
         }
 
-        // Add users to sharedWith array (avoid duplicates)
         video.sharedWith = [...new Set([...video.sharedWith, ...userIds])];
         await video.save();
 
@@ -361,8 +337,6 @@ router.post('/:id/share', authenticate, authorize('editor', 'admin'), async (req
     }
 });
 
-
-// Update video metadata (editor and admin only)
 router.put('/:id', authenticate, authorize('editor', 'admin'), async (req, res) => {
     try {
         const { title, description } = req.body;

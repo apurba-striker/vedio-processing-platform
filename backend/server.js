@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import authRoutes from './routes/auth.js';
 import videoRoutes from './routes/videos.js';
-import adminRoutes from './routes/admin.js';  // MAKE SURE THIS EXISTS
+import adminRoutes from './routes/admin.js';
 
 dotenv.config();
 
@@ -15,14 +15,12 @@ const httpServer = createServer(app);
 const io = new Server(httpServer, {
     cors: {
         origin: process.env.FRONTEND_URL || 'http://localhost:5173',
-        methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH']  // ADD PATCH
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH']
     }
 });
 
-// Connect to MongoDB
 connectDB();
 
-// Middleware
 app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:5173',
     credentials: true
@@ -30,20 +28,16 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Make io accessible in routes
 app.set('io', io);
 
-// Routes - MAKE SURE ALL THREE ARE REGISTERED
 app.use('/api/auth', authRoutes);
 app.use('/api/videos', videoRoutes);
-app.use('/api/admin', adminRoutes);  // THIS MUST BE HERE
+app.use('/api/admin', adminRoutes);
 
-// Health check
 app.get('/api/health', (req, res) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
-// Socket.IO connection handling
 io.on('connection', (socket) => {
     console.log('Client connected:', socket.id);
 
@@ -57,7 +51,6 @@ io.on('connection', (socket) => {
     });
 });
 
-// Error handling middleware
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(err.status || 500).json({
@@ -73,7 +66,7 @@ httpServer.listen(PORT, () => {
     console.log('Registered routes:');
     console.log('- /api/auth');
     console.log('- /api/videos');
-    console.log('- /api/admin');  // ADD THIS LOG
+    console.log('- /api/admin');
 });
 
 export { io };

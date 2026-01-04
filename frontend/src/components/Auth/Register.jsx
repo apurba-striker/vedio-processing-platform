@@ -32,7 +32,6 @@ const Register = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-[#0a0a0f] relative overflow-hidden px-4">
-            {/* Background Decor */}
             <div className="absolute top-[-10%] left-[-10%] h-[500px] w-[500px] bg-indigo-500/20 rounded-full blur-[120px] pointer-events-none"></div>
             <div className="absolute bottom-[-10%] right-[-10%] h-[500px] w-[500px] bg-purple-500/20 rounded-full blur-[120px] pointer-events-none"></div>
 

@@ -7,7 +7,6 @@ import fs from 'fs';
 
 const router = express.Router();
 
-// Get all users (admin only)
 router.get('/users', authenticate, authorize('admin'), async (req, res) => {
     try {
         const users = await User.find().select('-password').sort({ createdAt: -1 });
@@ -17,7 +16,6 @@ router.get('/users', authenticate, authorize('admin'), async (req, res) => {
     }
 });
 
-// Update user role (admin only)
 router.put('/users/:id/role', authenticate, authorize('admin'), async (req, res) => {
     try {
         const { role } = req.body;
@@ -52,7 +50,6 @@ router.put('/users/:id/role', authenticate, authorize('admin'), async (req, res)
     }
 });
 
-// Get all videos (admin only)
 router.get('/videos', authenticate, authorize('admin'), async (req, res) => {
     try {
         const videos = await Video.find()
@@ -64,7 +61,6 @@ router.get('/videos', authenticate, authorize('admin'), async (req, res) => {
     }
 });
 
-// THIS IS THE CRITICAL ROUTE - MAKE SURE IT EXISTS
 router.patch('/videos/:id/visibility', authenticate, authorize('admin'), async (req, res) => {
     try {
         console.log('=== Admin Visibility Change ===');
@@ -116,7 +112,6 @@ router.patch('/videos/:id/visibility', authenticate, authorize('admin'), async (
     }
 });
 
-// Delete any video (admin only)
 router.delete('/videos/:id', authenticate, authorize('admin'), async (req, res) => {
     try {
         const video = await Video.findById(req.params.id);
@@ -128,7 +123,6 @@ router.delete('/videos/:id', authenticate, authorize('admin'), async (req, res) 
             });
         }
 
-        // Delete file from disk
         if (fs.existsSync(video.filePath)) {
             fs.unlinkSync(video.filePath);
         }
@@ -144,7 +138,6 @@ router.delete('/videos/:id', authenticate, authorize('admin'), async (req, res) 
     }
 });
 
-// Get platform statistics (admin only)
 router.get('/stats', authenticate, authorize('admin'), async (req, res) => {
     try {
         const totalUsers = await User.countDocuments();

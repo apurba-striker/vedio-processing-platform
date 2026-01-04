@@ -10,7 +10,6 @@ export const processVideo = async (videoId, userId, io) => {
             return;
         }
 
-        // Emit initial progress
         io.to(userId).emit('video-progress', {
             videoId,
             progress: 0,
@@ -18,10 +17,8 @@ export const processVideo = async (videoId, userId, io) => {
             message: 'Starting video processing...'
         });
 
-        // Step 1: Simulate metadata extraction (25% progress)
         await simulateMetadataExtraction(video, userId, io);
 
-        // Step 2: Perform sensitivity analysis (50% progress)
         io.to(userId).emit('video-progress', {
             videoId,
             progress: 50,
@@ -31,7 +28,6 @@ export const processVideo = async (videoId, userId, io) => {
 
         const sensitivityResult = await analyzeSensitivity(video.filePath);
 
-        // Update video with sensitivity results
         video.sensitivityStatus = sensitivityResult.status;
         video.sensitivityScore = sensitivityResult.score;
         video.sensitivityDetails = sensitivityResult.details;
@@ -46,14 +42,12 @@ export const processVideo = async (videoId, userId, io) => {
             sensitivityStatus: sensitivityResult.status
         });
 
-        // Step 3: Complete processing
         await new Promise(resolve => setTimeout(resolve, 1000));
 
         video.status = 'completed';
         video.processingProgress = 100;
         video.processedAt = new Date();
-        // Set a default duration (in real apps, you'd extract this properly)
-        video.duration = Math.floor(Math.random() * 300) + 60; // 60-360 seconds
+        video.duration = Math.floor(Math.random() * 300) + 60;
         await video.save();
 
         io.to(userId).emit('video-progress', {
@@ -88,14 +82,11 @@ export const processVideo = async (videoId, userId, io) => {
     }
 };
 
-// Simulate metadata extraction without FFmpeg
 const simulateMetadataExtraction = async (video, userId, io) => {
-    // Simulate processing delay
     await new Promise(resolve => setTimeout(resolve, 2000));
 
-    // Set a mock duration based on file size (rough estimate: ~1MB per 10 seconds)
     const estimatedDuration = Math.floor((video.fileSize / (1024 * 1024)) * 10);
-    video.duration = Math.min(estimatedDuration, 3600); // Cap at 1 hour
+    video.duration = Math.min(estimatedDuration, 3600);
     video.processingProgress = 25;
     await video.save();
 
